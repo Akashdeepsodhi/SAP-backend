@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Dict, List, Set
+from typing import Dict, List, Set, Tuple
 
 import pandas as pd
 
@@ -17,6 +17,55 @@ class TableExcelParser:
 		columns = {str(c).strip().upper() for c in df.columns}
 		self._logger.info("Read %d columns from %s", len(columns), excel_path)
 		return columns
+
+	def parse_table(
+		self,
+		excel_path: str,
+		sheet_name: str | int = 0,
+		header_row: int | None = 0,
+		strip_headers: bool = True,
+	) -> Tuple[List[str], Dict[str, List]]:
+		header_idx = header_row if header_row is not None else 0
+		df = pd.read_excel(excel_path, sheet_name=sheet_name, header=header_idx)
+
+		raw_headers = list(df.columns)
+		headers: List[str] = []
+		header_counts: Dict[str, int] = {}
+
+		for raw_header in raw_headers:
+			if pd.isna(raw_header):
+				clean_header = ""
+			else:
+				clean_header = str(raw_header)
+				if strip_headers:
+					clean_header = clean_header.replace("\n", " ").strip()
+
+			if clean_header in header_counts:
+				header_counts[clean_header] += 1
+				unique_header = f"{clean_header}_{header_counts[clean_header]}"
+				self._logger.warning(
+					"Duplicate header '%s' found in %s; renamed to '%s'",
+					clean_header,
+					excel_path,
+					unique_header,
+				)
+				headers.append(unique_header)
+			else:
+				header_counts[clean_header] = 0
+				headers.append(clean_header)
+
+		data_by_column: Dict[str, List] = {}
+		for header, (_, column_series) in zip(headers, df.items()):
+			data_by_column[header] = column_series.tolist()
+
+		self._logger.info(
+			"Parsed table from %s (sheet=%s) with %d headers and %d rows",
+			excel_path,
+			sheet_name,
+			len(headers),
+			len(next(iter(data_by_column.values()), [])),
+		)
+		return headers, data_by_column
 
 	def find_empty_cells(self, excel_path: str, required_fields: Set[str]) -> Dict[str, List[int]]:
 		# Read only required columns to reduce memory usage

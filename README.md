@@ -48,3 +48,33 @@ On missing mandatory fields or empty cells in mandatory columns, the validator l
 ```bash
 python -m src.automation.tools.excel_to_yaml "SAP Automation Controls 1.xlsx" config/mappings.yaml
 ```
+
+### Evaluate user access operation rules
+
+The workbook `Copy of User_Access_Review_SAP.xlsx` enumerates control logic in the `FI` sheet. Use the operation parser and executor to flag rows that violate the configured rules by supplying the relevant table extracts:
+
+```bash
+python -m src.automation.tools.run_operation_rules \
+  --excel "Copy of User_Access_Review_SAP.xlsx" \
+  --table "USR02=./data/usr02.csv" \
+  --table "AGR_USERS=./data/agr_users.csv" \
+  --table "AGR_1251=./data/agr_1251.xlsx" \
+  --authorized-code 1000 --authorized-code 2000 \
+  --sensitive-tcode FBRA --basis-admin BASIS_USER \
+  --firefighter-id FF01 --allowed-duration-days 30 \
+  --show-empty
+```
+
+Key flags:
+
+- `--table TABLE=PATH` maps each rule table label to an extract (CSV/XLSX).
+- Context switches such as `--authorized-code`, `--basis-admin`, `--firefighter-id`, and `--allowed-duration-days` feed the rule logic.
+- Use `--today YYYY-MM-DD` to override the evaluation date for repeatable runs.
+- Use `--output-dir PATH` to specify where the Excel report should be saved (default: `flagged_results`).
+- Use `--no-excel` to print results to terminal instead of generating Excel files.
+
+### Excel Export
+
+By default, `run_operation_rules` exports all flagged rows to an Excel workbook with:
+- **SUMMARY sheet**: Overview of all rules with flagged row counts and statuses
+- **Individual sheets**: One sheet per rule containing detailed flagged row data with formatting and borders
