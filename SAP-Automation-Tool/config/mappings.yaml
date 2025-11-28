@@ -1,0 +1,86 @@
+version: 1
+defaults:
+  case_insensitive: true
+  enforce_non_empty: true
+controls:
+- control_title: Customer master
+  tables:
+  - KNA1
+  - KNB1
+  - KNVV
+- control_title: Sales Document Data
+  tables:
+  - VBAK
+  - VBAP
+  - VBEP
+- control_title: Delivery
+  tables:
+  - LIKP
+  - LIPS
+- control_title: Billing
+  tables:
+  - VBRK
+  - VBRP
+tables:
+  KNA1:
+    mandatory_fields:
+    - KUNNR
+    - NAME1
+    - LAND1
+    - REGIO
+  KNB1:
+    mandatory_fields:
+    - AKONT
+    - ZTERM
+  KNVV:
+    mandatory_fields:
+    - KUNNR
+    - VKORG
+    - VTWEG
+    - SPART
+    - VSBED
+    - INCO1
+  VBAK:
+    mandatory_fields:
+    - VBELN
+    - AUART
+    - VKORG
+    - VTWEG
+    - SPART
+    - KUNNR
+  VBAP:
+    mandatory_fields:
+    - VBELN
+    - POSNR
+    - MATNR
+    - KWMENG
+  VBEP:
+    mandatory_fields:
+    - VBELN
+    - POSNR
+    - ETENR
+    - EDATU
+  LIKP:
+    mandatory_fields:
+    - VBELN
+    - LFART
+    - VKORG
+    - VTWEG
+    - SPART
+  LIPS:
+    mandatory_fields:
+    - VBELN
+    - POSNR
+    - MATNR
+    - LFIMG
+  VBRK:
+    mandatory_fields:
+    - VBELN
+    - FKART
+    - VKORG
+  VBRP:
+    mandatory_fields:
+    - VBELN
+    - POSNR
+    - MATNR
+    - FKIMG
